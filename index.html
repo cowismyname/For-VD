@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChrisWebTrial</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background: linear-gradient(135deg, #ffd6e8, #ffeef6);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* FLOATING EMOJIS BACKGROUND */
+.bg-emoji {
+    position: absolute;
+    font-size: 24px;
+    animation: floatFade 6s linear infinite;
+    opacity: 0.7;
+}
+
+@keyframes floatFade {
+    0% { transform: translateY(100vh); opacity: 0; }
+    20% { opacity: 0.8; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* MAIN CARD */
+.container {
+    background: white;
+    width: 1000%;
+    max-width: 1000px;
+    padding: 180px;
+    border-radius: 18px;
+    border: 3px solid pink;
+    text-align: center;
+    font-size: 30px;
+    box-shadow: 0 12px 30px rgba(255,105,180,0.35);
+    position: relative;
+    z-index: 5;
+}
+
+h2 { color: #ff4f9a; }
+
+/* GLOWING INPUT BORDER */
+.input-wrap {
+    position: relative;
+    margin-top: 15px;
+}
+
+.input-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 12px;
+    background: linear-gradient(
+        90deg,
+        pink,
+        deeppink,
+        red
+    );
+    background-size: 300% 300%;
+    animation: borderRun 4s linear infinite;
+    z-index: -1;
+}
+
+@keyframes borderRun {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+input {
+    width: 100%;
+    padding: 30px;
+    border-radius: 30px;
+    border: none;
+    border: right;
+    font-size: 30px;
+    font-family: sans-serif;
+    text-align: center;
+    outline: none;
+}
+
+button {
+    margin-top: 40px;
+    padding: 20px 32px;
+    background: #ff4f9a;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+button.alt {
+    background: #bbb;
+}
+
+.error {
+    color: red;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND MUSIC -->
+
+<div class="container" id="box">
+    <h2 id="question">What does your boyfriend call you? 💕</h2>
+    <div class="input-wrap">
+        <input id="answer" placeholder="Type here...">
+    </div>
+    <div id="error" class="error"></div>
+    <button onclick="next()">Continue</button>
+</div>
+
+<script>
+/* FLOATING EMOJIS */
+const emojis = ["💖","💝","😘","🤍","❤️","💘","💕","💓","💗"];
+setInterval(() => {
+    const e = document.createElement("div");
+    e.className = "bg-emoji";
+    e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+    e.style.left = Math.random() * 100 + "vw";
+    e.style.animationDuration = (Math.random() * 4 + 4) + "s";
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 6000);
+}, 400);
+
+/* DATA LOGGING */
+let log = {};
+function saveLog(key, value) {
+    log[key] = value;
+    localStorage.setItem("valentine_log", JSON.stringify(log));
+}
+
+/* FLOW CONTROL */
+let step = 0;
+
+const allowedChocolates = ["kinder joy","dairy milk","kitkat","galaxy","toblerone", "Diary Milk"];
+
+function next() {
+    const input = document.getElementById("answer").value.trim();
+    const error = document.getElementById("error");
+    error.innerText = "";
+
+    if (!input) return error.innerText = "Type something";
+
+    if (step === 0) {
+        if (input.toLowerCase() !== "kunju") return error.innerText = "Bruh";
+        saveLog("pet_name", input);
+        step++; show("Enter your boyfriend's name 💘");
+    }
+
+    else if (step === 1) {
+        if (input.toLowerCase() !== "chrisvin") return error.innerText = "wrong name";
+        saveLog("boyfriend", input);
+        step++; showYesNo();
+    }
+
+    else if (step === 3) {
+        if (!allowedChocolates.includes(input.toLowerCase()))
+            return error.innerText = "That ain't a chocolate";
+        saveLog("chocolate", input);
+        step++; showExtraQuestions();
+    }
+}
+
+function show(text) {
+    document.getElementById("question").innerText = text;
+    document.getElementById("answer").value = "";
+}
+
+function showYesNo() {
+    document.getElementById("box").innerHTML = `
+        <h2>Your name is aaba right? 💗</h2>
+        <button onclick="nameYes()">YES</button>
+        <button id="noBtn" class="alt">NO</button>
+        <div class="error" id="error"></div>
+    `;
+    runawayNo();
+}
+
+function nameYes() {
+    step = 3;
+    document.getElementById("box").innerHTML = `
+        <h2>What's your favourite chocolate? 🍫</h2>
+        <div class="input-wrap"><input id="answer"></div>
+        <div class="error" id="error"></div>
+        <button onclick="next()">Continue</button>
+    `;
+}
+
+function runawayNo() {
+    const btn = document.getElementById("noBtn");
+    btn.addEventListener("click", () => {
+        btn.style.position = "absolute";
+        btn.style.left = Math.random() * 200 + "px";
+        btn.style.top = Math.random() * 200 + "px";
+        document.getElementById("error").innerText = "wrong move, try again";
+    });
+}
+
+/* EXTRA QUESTIONS PLACEHOLDER */
+function showExtraQuestions() {
+    document.getElementById("box").innerHTML = `
+        <h2 style="color:#ff4f9a;" >Any Pets? (if yes enter name)/NO if none</h2>
+    <div class="input-wrap"><input id="answer"></div>
+        <div class="error" id="error"></div>
+        <!-- ADD MORE QUESTIONS HERE -->
+        <button onclick="finalQuestion()">Continue</button>
+    `;
+}
+
+/* FINAL VALENTINE */
+function finalQuestion() {
+    document.getElementById("box").innerHTML = `
+        <h2>Will you be my Valentine? 💝</h2>
+        <button onclick="yes()">YES 💖</button>
+    <button id="noBtn" class="alt">Tap Yes ;)</button>
+        <div class="error" id="error"></div>
+    `;
+}
+
+function yes() {
+    document.getElementById("box").innerHTML = `
+        <h2 style="color:#ff4f9a;">YAAAY 💖</h2>
+        <p>Wait wait wait ive a surpirriseee</p>
+        <img 
+            src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif"
+            style="width: 350px; border-radius:15px; margin-top:20px;"
+        >
+        <p style="margin-top:15px;">Might Redirect you to home, ignore if so... 💞</p>
+    <p style="margin-top:20px;">Protected under cloudflare</p>
+    `;
+
+    setTimeout(() => {
+        window.location.reload();
+    }, 5000);
+}
+</script>
+
+</body>
+</html>
